@@ -333,6 +333,8 @@ def _message_fields(raw: object) -> Mapping[object, object] | None:
 def openai_messages_may_need_sync_media_fetch(
     messages: Sequence[object],
     custom_llm_provider: str = "vertex_ai",
+    *,
+    for_cached_content: bool = False,
 ) -> bool:
     """Check media left after async prefetch for synchronous downloads or GCS metadata reads."""
     ai_studio: Final = custom_llm_provider not in ("vertex_ai", "vertex_ai_beta")
@@ -358,7 +360,7 @@ def openai_messages_may_need_sync_media_fetch(
             if not source.format and _gs_uri_requires_content_type_metadata(source.url):
                 return True
             if msg.get("role") in ("tool", "function") and gemini_tool_media_needs_download(
-                source, ai_studio=ai_studio
+                source, ai_studio=ai_studio, for_cached_content=for_cached_content
             ):
                 return True
             if source.url.startswith(("http://", "https://")) and inlines_remote_media(
@@ -1109,6 +1111,7 @@ def gemini_convert_messages_with_history(
     litellm_params: dict | None = None,
     custom_llm_provider: str | None = None,
     ends_request: bool = True,
+    for_cached_content: bool = False,
 ) -> list[ContentType]:
     """
     Converts given messages from OpenAI format to Gemini format
@@ -1322,6 +1325,7 @@ def gemini_convert_messages_with_history(
                     vertex_project=vertex_project,
                     vertex_credentials=vertex_credentials,
                     drop_params=drop_params,
+                    for_cached_content=for_cached_content,
                 )
                 msg_i += 1
                 # Handle both single part and list of parts (for Computer Use with images)
