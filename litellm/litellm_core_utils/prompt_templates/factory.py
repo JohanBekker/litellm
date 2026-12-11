@@ -1778,7 +1778,9 @@ def _gemini_tool_media_part(
                 ),
             )
             if gemini_tool_media_needs_download(
-                kept_source, ai_studio=not vertex, for_cached_content=for_cached_content
+                kept_source,
+                ai_studio=custom_llm_provider not in ("vertex_ai", "vertex_ai_beta"),
+                for_cached_content=for_cached_content,
             )
             else kept_source
         )
