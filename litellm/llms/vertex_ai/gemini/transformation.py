@@ -333,7 +333,6 @@ def _message_fields(raw: object) -> Mapping[object, object] | None:
 def openai_messages_may_need_sync_media_fetch(
     messages: Sequence[object],
     custom_llm_provider: str = "vertex_ai",
-    model: str | None = None,
 ) -> bool:
     """Check media left after async prefetch for synchronous downloads or GCS metadata reads."""
     ai_studio: Final = custom_llm_provider not in ("vertex_ai", "vertex_ai_beta")
@@ -1853,7 +1852,7 @@ async def async_transform_request_body(
     )
     request_body: Final[RequestBody] = (
         await asyncify(transform)()
-        if openai_messages_may_need_sync_media_fetch(inlined_messages, custom_llm_provider, model)
+        if openai_messages_may_need_sync_media_fetch(inlined_messages, custom_llm_provider)
         else transform()
     )
     return _with_default_output_budget(

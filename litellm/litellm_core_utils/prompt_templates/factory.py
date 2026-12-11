@@ -1584,7 +1584,7 @@ class GeminiMediaSource:
     max_download_bytes: int | None = None
 
 
-def gemini_tool_media_needs_download(source: GeminiMediaSource, *, ai_studio: bool = False) -> bool:
+def gemini_tool_media_needs_download(source: GeminiMediaSource, *, ai_studio: bool) -> bool:
     from litellm.llms.vertex_ai.common_utils import gemini_fetches_url_itself
     from litellm.llms.vertex_ai.gemini.transformation import inlines_remote_media
 
