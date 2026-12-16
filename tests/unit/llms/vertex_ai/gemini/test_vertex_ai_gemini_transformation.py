@@ -3150,7 +3150,7 @@ def test_convert_tool_response_with_url_image(content_type: str, nested: bool) -
             content,
         ],
     })
-    assert openai_messages_may_need_sync_media_fetch([tool_message], "vertex_ai", "gemini-3.8-flash")
+    assert openai_messages_may_need_sync_media_fetch([tool_message], "vertex_ai")
     result: Final = convert_to_gemini_tool_call_result(
         tool_message, None, supports_multimodal_function_responses=nested,
         custom_llm_provider="vertex_ai", model="gemini-3.8-flash",
@@ -3161,6 +3161,18 @@ def test_convert_tool_response_with_url_image(content_type: str, nested: bool) -
         [{"function_response": {**response, "parts": [inline]}}] if nested else
         [{"function_response": response}, {**inline, "media_resolution": {"level": "MEDIA_RESOLUTION_HIGH"}}]
     )
+
+
+def test_sync_media_fetch_check_sees_the_download_of_a_linked_tool_result_in_a_gemini_cached_turn() -> None:
+    from litellm.llms.vertex_ai.gemini.transformation import openai_messages_may_need_sync_media_fetch
+
+    tool_message: Final = {
+        "role": "tool",
+        "tool_call_id": "call_1",
+        "content": [{"type": "file", "file": {"file_data": "https://8.8.8.8/shot.png", "format": "image/png"}}],
+    }
+    assert openai_messages_may_need_sync_media_fetch([tool_message], "gemini", for_cached_content=True)
+    assert not openai_messages_may_need_sync_media_fetch([tool_message], "gemini")
 
 
 def _assistant_with_image(url: str) -> Message:
